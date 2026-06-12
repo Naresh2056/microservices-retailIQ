@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function UpdatePriceList() {
     const { id } = useParams();
@@ -12,30 +13,23 @@ export default function UpdatePriceList() {
     const [productId, setProductId] = useState("");
     const [products, setProducts] = useState([]);
 
+    const token = localStorage.getItem("token");
+    const headers = { Authorization: `Bearer ${token}` };
+
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        axios.get("http://localhost:9011/product/fetchAllPaginated?pgno=0&size=100&sorting=productId&asc=true",{
-            headers:{
-                Authorization:`Bearer ${token}`
-            }
-        })
+        axios.get(`${API.GATEWAY}/product/fetchAllPaginated?pgno=0&size=100&sorting=productId&asc=true`, { headers })
             .then((res) => setProducts(res.data.content))
             .catch((err) => alert("Error loading products: " + err.message));
     }, []);
 
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/pricelist/find/${id}`,{
-            headers:{
-                Authorization:`Bearer ${token}`
-            }
-        })
+        axios.get(`${API.GATEWAY}/pricelist/find/${id}`, { headers })
             .then((res) => {
                 setCurrency(res.data.currency);
                 setPrice(res.data.price);
                 setEffectiveFrom(res.data.effectiveFrom ? res.data.effectiveFrom.slice(0, 16) : "");
                 setEffectiveTo(res.data.effectiveTo ? res.data.effectiveTo.slice(0, 16) : "");
-                setProductId(res.data.product ? String(res.data.product.productId) : "");
+                setProductId(res.data.productId ? String(res.data.productId) : "");  // ← flat field
             })
             .catch((err) => {
                 alert("Error loading pricelist: " + err.message);
@@ -45,16 +39,16 @@ export default function UpdatePriceList() {
 
     let update = (event) => {
         event.preventDefault();
+
         let data = {
-            "priceListId": Number(id),
             "currency": currency,
             "price": Number(price),
             "effectiveFrom": effectiveFrom + ":00",
             "effectiveTo": effectiveTo + ":00",
-            "product": { "productId": Number(productId) }
+            "productId": Number(productId)   // ← flat field not object
         }
 
-        axios.put("http://localhost:9011/pricelist/update", data)
+        axios.put(`${API.GATEWAY}/pricelist/update/${id}`, data, { headers })  // ← /${id} + auth
             .then(() => {
                 alert("PriceList updated successfully!");
                 navigate("/PriceList/findPriceList");
@@ -70,7 +64,7 @@ export default function UpdatePriceList() {
 
     return (
         <div className="container mt-4">
-            <h2>Update PriceList</h2>
+            <h2 className="mb-4">Update PriceList</h2>
             <form onSubmit={update}>
                 <div className="mb-3">
                     <label className="form-label">Currency</label>

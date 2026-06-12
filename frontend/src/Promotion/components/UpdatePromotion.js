@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function UpdatePromotion() {
     const { id } = useParams();
@@ -11,20 +12,23 @@ export default function UpdatePromotion() {
     const [promotionTypeId, setPromotionTypeId] = useState("");
     const [promotionTypes, setPromotionTypes] = useState([]);
 
+    const token = localStorage.getItem("token");
+    const headers = { Authorization: `Bearer ${token}` };
+
     useEffect(() => {
-        axios.get("http://localhost:9011/promotionType/fetchAll")
+        axios.get(`${API.GATEWAY}/promotionType/fetchAll`, { headers })
             .then((res) => setPromotionTypes(res.data))
             .catch((err) => alert("Error loading promotion types: " + err.message));
     }, []);
 
     useEffect(() => {
-        axios.get(`http://localhost:9011/promotion/find/${id}`)
+        axios.get(`${API.GATEWAY}/promotion/find/${id}`, { headers })
             .then((res) => {
                 setName(res.data.name);
                 setRules(res.data.rules);
                 setValidity(res.data.validity);
-                setPromotionTypeId(res.data.promotionType ?
-                    String(res.data.promotionType.promotionTypeId) : "");
+                setPromotionTypeId(res.data.promotionTypeId ?
+                    String(res.data.promotionTypeId) : "");  // ← flat field not object
             })
             .catch((err) => {
                 alert("Error loading promotion: " + err.message);
@@ -37,12 +41,13 @@ export default function UpdatePromotion() {
         if (!promotionTypeId) { alert("Please select a promotion type"); return; }
 
         let data = {
-            "promotionId": Number(id),
-            "name": name, "rules": rules, "validity": validity,
-            "promotionType": { "promotionTypeId": Number(promotionTypeId) }
+            "name": name,
+            "rules": rules,
+            "validity": validity,
+            "promotionTypeId": Number(promotionTypeId)  // ← flat field not object
         }
 
-        axios.put("http://localhost:9011/promotion/update", data)
+        axios.put(`${API.GATEWAY}/promotion/update/${id}`, data, { headers })  // ← /${id} added
             .then(() => {
                 alert("Promotion updated successfully!");
                 navigate("/Promotion/findPromotion");
@@ -58,7 +63,7 @@ export default function UpdatePromotion() {
 
     return (
         <div className="container mt-4">
-            <h2>Update Promotion</h2>
+            <h2 className="mb-4">Update Promotion</h2>
             <form onSubmit={update}>
                 <div className="mb-3">
                     <label className="form-label">Name</label>

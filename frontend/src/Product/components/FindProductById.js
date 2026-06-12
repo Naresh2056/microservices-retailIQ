@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
 
 export default function FindProductById() {
     const [id, setId] = useState("");
@@ -16,36 +17,39 @@ export default function FindProductById() {
             return;
         }
 
-        axios.get(`http://localhost:9011/product/find/${id}`)
+        const token = localStorage.getItem("token");
+
+        axios.get(`${API.GATEWAY}/product/find/${id}`, {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
             .then((res) => {
                 setProduct(res.data);
             })
             .catch((err) => {
-    console.error(err);
-    setProduct(null);
- 
-    if (err.response) {
-        const data = err.response.data;
- 
-        if (data && data.error) {
-            setError(data.error); // ✅ correct message
-        } else if (err.response.status === 404) {
-            setError("Record not found ❌");
-        } else if (err.response.status === 400) {
-            setError("Bad request ❌");
-        } else {
-            setError("Something went wrong ❌");
-        }
-    } else {
-        setError("Server not reachable ❌");
-    }
-});
+                console.error(err);
+                setProduct(null);
+                if (err.response) {
+                    const data = err.response.data;
+                    if (data && data.error) {
+                        setError("Product not Found");
+                    } else if (err.response.status === 404) {
+                        setError("Record not found ❌");
+                    } else if (err.response.status === 400) {
+                        setError("Bad request ❌");
+                    } else {
+                        setError("Something went wrong ❌");
+                    }
+                } else {
+                    setError("Server not reachable ❌");
+                }
+            });
     }
 
     return (
         <div className="container mt-4">
             <h2>Find Product By ID</h2>
-
             <form onSubmit={search} className="d-flex gap-2 mb-3">
                 <input
                     type="number"

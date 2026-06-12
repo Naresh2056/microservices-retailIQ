@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
+import API from '../../api/apiConfig';
 
 export default function FindAuditLog() {
     const [logs, setLogs] = useState([]);
@@ -13,7 +14,7 @@ export default function FindAuditLog() {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/auditlog/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
+        axios.get(`${API.GATEWAY}/auditlog/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
@@ -57,8 +58,8 @@ export default function FindAuditLog() {
                                     <td>{log.auditId}</td>
                                     <td>{log.action}</td>
                                     <td>{new Date(log.timestamp).toLocaleString()}</td>
-                                    <td>{log.user ? log.user.userId : "N/A"}</td>
-                                    <td>{log.user ? log.user.name : "N/A"}</td>
+                                    <td>{log.userId != null ? log.userId : "N/A"}</td>
+                                    <td>{log.username != null ? log.username : "N/A"}</td>
                                 </tr>
                             ))
                         )}

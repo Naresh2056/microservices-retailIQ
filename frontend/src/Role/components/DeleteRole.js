@@ -1,13 +1,14 @@
 import axios from 'axios';
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function DeleteRole() {
     const { id } = useParams();
     const navigate = useNavigate();
     const token = localStorage.getItem("token");
     useEffect(() => {
-        axios.delete(`http://localhost:9011/role/delete/${id}`,{
+        axios.delete(`${API.GATEWAY}/role/delete/${id}`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }

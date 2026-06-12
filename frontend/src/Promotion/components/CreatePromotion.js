@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
+import API from '../../api/apiConfig';
 
 export default function CreatePromotion() {
     const [name, setName] = useState("");
@@ -9,7 +10,7 @@ export default function CreatePromotion() {
     const [promotionTypes, setPromotionTypes] = useState([]);
 
     useEffect(() => {
-        axios.get("http://localhost:9011/promotionType/fetchAll")
+        axios.get(`${API.GATEWAY}/promotionType/fetchAll`)
             .then((res) => setPromotionTypes(res.data))
             .catch((err) => alert("Error loading promotion types: " + err.message));
     }, []);
@@ -25,7 +26,7 @@ export default function CreatePromotion() {
             "promotionType": { "promotionTypeId": Number(promotionTypeId) }
         }
 
-        axios.post("http://localhost:9011/promotion/add", data)
+        axios.post(`${API.GATEWAY}/promotion/add`, data)
             .then(() => {
                 alert("Promotion created successfully!");
                 setName(""); setRules(""); setValidity(""); setPromotionTypeId("");

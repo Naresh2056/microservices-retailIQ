@@ -28,19 +28,15 @@ public class LoginController {
 
         User user = userService.findByUsername(loginRequest.getUsername());
 
-        // ✅ Check password
         if (!passwordEncoder.matches(loginRequest.getPassword(),
                 user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
 
-        // ✅ Block pending users
         if ("PENDING".equals(user.getStatus())) {
             throw new RuntimeException(
                     "Your account is pending admin approval");
         }
-
-        // ✅ Block rejected users
         if ("REJECTED".equals(user.getStatus())) {
             throw new RuntimeException(
                     "Your account has been rejected. Contact admin.");

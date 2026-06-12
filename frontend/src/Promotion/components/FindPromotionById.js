@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
 
 export default function FindPromotionById() {
     const [id, setId] = useState("");
@@ -11,13 +12,13 @@ export default function FindPromotionById() {
         setError(""); setPromotion(null);
         if (!id) { setError("Please enter a Promotion ID"); return; }
 
-        axios.get(`http://localhost:9011/promotion/find/${id}`)
+        axios.get(`${API.GATEWAY}/promotion/find/${id}`)
             .then((res) => setPromotion(res.data))
             .catch((err) => {
                 if (err.response && err.response.status === 404) {
                     setError("Promotion not found with ID: " + id);
                 } else {
-                    setError("Network error: " + err.message);
+                    setError("Promotion not Found");
                 }
             });
     }

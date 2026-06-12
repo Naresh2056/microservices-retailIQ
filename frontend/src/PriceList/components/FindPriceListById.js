@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
 
 export default function FindPriceListById() {
     const [id, setId] = useState("");
@@ -11,7 +12,7 @@ export default function FindPriceListById() {
         setError(""); setPriceList(null);
         if (!id) { setError("Please enter a PriceList ID"); return; }
         const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/pricelist/find/${id}`,{
+        axios.get(`${API.GATEWAY}/pricelist/find/${id}`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }
@@ -21,7 +22,7 @@ export default function FindPriceListById() {
                 if (err.response && err.response.status === 404) {
                     setError("PriceList not found with ID: " + id);
                 } else {
-                    setError("Network error: " + err.message);
+                    setError("PriceList not found with ID: " + id);
                 }
             });
     }

@@ -37,7 +37,6 @@ public class PromotionTypeController {
         return service.getById(id);
     }
 
-    // ✅ Added
     @GetMapping("/fetchAll")
     @Operation(summary = "Fetch All Promotion Types")
     public List<PromotionType> fetchAll() {

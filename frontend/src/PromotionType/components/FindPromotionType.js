@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
+import API from '../../api/apiConfig';
 
 export default function FindPromotionType() {
     const [typeArr, setTypeArr] = useState([]);
@@ -13,7 +14,7 @@ export default function FindPromotionType() {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/promotionType/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
+        axios.get(`${API.GATEWAY}/promotionType/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
             headers: {
                 Authorization: `Bearer ${token}`
             }

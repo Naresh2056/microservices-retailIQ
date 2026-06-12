@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function DeletePriceList() {
     const { id } = useParams();
@@ -8,7 +9,7 @@ export default function DeletePriceList() {
 
     useEffect(() => {
         const token = localStorage.getItem("token");
-        axios.delete(`http://localhost:9011/pricelist/delete/${id}`,{
+        axios.delete(`${API.GATEWAY}/pricelist/delete/${id}`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }

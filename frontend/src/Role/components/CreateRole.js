@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
 
 export default function CreateRole() {
     const [name, setName] = useState("");
@@ -8,7 +9,7 @@ export default function CreateRole() {
         event.preventDefault();
         if (!name) { alert("Please enter a role name"); return; }
         const token = localStorage.getItem("token");
-        axios.post("http://localhost:9011/role/add", { "name": name },{
+        axios.post(`${API.GATEWAY}/role/add`, { "name": name },{
             headers:{
                 Authorization:`Bearer ${token}`
             }

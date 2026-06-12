@@ -57,7 +57,6 @@ public class UserService {
             }
         }
 
-        // ✅ Set default status if not set
         if (user.getStatus() == null) {
             user.setStatus("APPROVED");
         }
@@ -124,24 +123,20 @@ public class UserService {
     @Transactional
     public User register(User user) {
 
-        // ✅ Check duplicate username
         if (repository.findByUsername(user.getUsername()).isPresent()) {
             throw new RuntimeException("Username already exists");
         }
 
-        // ✅ Check duplicate email
         if (repository.findByEmail(user.getEmail()).isPresent()) {
             throw new RuntimeException("Email already exists");
         }
 
-        // ✅ Resolve role by name
         if (user.getRole() != null && user.getRole().getName() != null) {
             Role role = roleRepository.findByName(user.getRole().getName())
                     .orElseThrow(() ->
                             new RuntimeException("Role not found: "
                                     + user.getRole().getName()));
 
-            // ✅ Block admin self-register
             if ("ADMIN".equalsIgnoreCase(role.getName())) {
                 throw new RuntimeException("You cannot register as ADMIN");
             }
@@ -149,7 +144,6 @@ public class UserService {
             user.setRole(role);
         }
 
-        // ✅ Set status to PENDING for new registrations
         user.setStatus("PENDING");
 
         User saved = repository.save(user);

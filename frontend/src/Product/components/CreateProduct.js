@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
 
 export default function CreateProduct() {
     const [sku, setSku] = useState("");
@@ -10,7 +11,7 @@ export default function CreateProduct() {
         event.preventDefault();
         if (!sku || !name || !category) { alert("Please fill all fields"); return; }
         let token = localStorage.getItem("token");
-        axios.post("http://localhost:9011/product/add", 
+        axios.post(`${API.GATEWAY}/product/add`, 
             { "sku": sku, "name": name, "category": category },{
             headers:{
                 Authorization:`Bearer ${token}`

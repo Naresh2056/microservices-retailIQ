@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function FindAllUser() {
     const [userArr, setUserArr] = useState([]);
@@ -8,8 +9,12 @@ export default function FindAllUser() {
     const [search, setSearch] = useState("");
     const [activeTab, setActiveTab] = useState("ALL");
 
+    const token = localStorage.getItem("token");
+
     const fetchUsers = () => {
-        axios.get("http://localhost:9011/user/fetchAll")
+        axios.get(`${API.GATEWAY}/user/fetchAll`, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
             .then(res => setUserArr(res.data))
             .catch(err => setError("Error: " + err.message));
     };
@@ -17,13 +22,17 @@ export default function FindAllUser() {
     useEffect(() => { fetchUsers(); }, []);
 
     const approve = (id) => {
-        axios.put(`http://localhost:9011/user/approve/${id}`)
+        axios.put(`${API.GATEWAY}/user/approve/${id}`, {}, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
             .then(() => { alert("User approved!"); fetchUsers(); })
             .catch(err => alert("Error: " + err.message));
     };
 
     const reject = (id) => {
-        axios.put(`http://localhost:9011/user/reject/${id}`)
+        axios.put(`${API.GATEWAY}/user/reject/${id}`, {}, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
             .then(() => { alert("User rejected!"); fetchUsers(); })
             .catch(err => alert("Error: " + err.message));
     };
@@ -49,7 +58,7 @@ export default function FindAllUser() {
         const matchSearch =
             u.name?.toLowerCase().includes(search.toLowerCase()) ||
             u.username?.toLowerCase().includes(search.toLowerCase()) ||
-            u.role?.name?.toLowerCase().includes(search.toLowerCase());
+            u.role?.toLowerCase().includes(search.toLowerCase());
         if (activeTab === "ALL")      return matchSearch;
         if (activeTab === "PENDING")  return matchSearch && u.status === "PENDING";
         if (activeTab === "APPROVED") return matchSearch && u.status === "APPROVED";
@@ -63,7 +72,6 @@ export default function FindAllUser() {
         <div className="container-fluid mt-2">
             <div className="card border-0 shadow-sm">
 
-                {/* Header */}
                 <div className="card-header py-3 d-flex justify-content-between align-items-center"
                     style={{ background: 'linear-gradient(135deg, #1e3a5f, #0f3460)' }}>
                     <div className="d-flex align-items-center gap-3">
@@ -91,7 +99,6 @@ export default function FindAllUser() {
                     </div>
                 </div>
 
-                {/* Tabs */}
                 <div className="px-4 pt-3 border-bottom">
                     <ul className="nav nav-tabs border-0">
                         {['ALL', 'APPROVED', 'PENDING', 'REJECTED'].map(tab => (
@@ -115,7 +122,6 @@ export default function FindAllUser() {
                     </ul>
                 </div>
 
-                {/* Table */}
                 <div className="card-body p-0">
                     {error && <div className="alert alert-danger m-3">{error}</div>}
                     <div className="table-responsive">
@@ -164,9 +170,9 @@ export default function FindAllUser() {
                                             <i className="bi bi-telephone me-1 text-muted"></i>{u.phone}
                                         </td>
                                         <td>
-                                            <span className={`badge bg-${roleBadge(u.role?.name)} rounded-pill px-2`}
+                                            <span className={`badge bg-${roleBadge(u.role)} rounded-pill px-2`}
                                                 style={{ fontSize: 10 }}>
-                                                {u.role?.name?.replace(/_/g, ' ') || 'N/A'}
+                                                {u.role?.replace(/_/g, ' ') || 'N/A'}
                                             </span>
                                         </td>
                                         <td>
@@ -216,7 +222,6 @@ export default function FindAllUser() {
                         </table>
                     </div>
 
-                    {/* Footer */}
                     <div className="px-4 py-2 border-top d-flex justify-content-between align-items-center"
                         style={{ background: '#f8fafc' }}>
                         <span className="text-muted" style={{ fontSize: 12 }}>

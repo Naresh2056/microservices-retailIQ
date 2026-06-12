@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function UpdateUser() {
     const { id } = useParams();
@@ -8,15 +9,15 @@ export default function UpdateUser() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
-    const [roleId, setRoleId] = useState("");
+    const [role, setRole] = useState("");
 
     useEffect(() => {
-        axios.get(`http://localhost:9011/user/find/${id}`)
+        axios.get(`${API.GATEWAY}/user/find/${id}`)
             .then((res) => {
                 setName(res.data.name);
                 setEmail(res.data.email);
                 setPhone(res.data.phone);
-                if (res.data.role) setRoleId(String(res.data.role.roleId));
+                if (res.data.role) setRole(res.data.role);  // role is a plain string
             })
             .catch((err) => {
                 alert("Error loading user: " + err.message);
@@ -26,19 +27,19 @@ export default function UpdateUser() {
 
     let updateUser = (event) => {
         event.preventDefault();
-        if (!roleId) { alert("Please select a role"); return; }
+        if (!role) { alert("Please select a role"); return; }
 
         let data = {
-            "userId": Number(id),
             "name": name,
             "email": email,
             "phone": phone,
-            "roleId": Number(roleId)
+            "role": role        // plain string, matches entity
         }
+
         const token = localStorage.getItem("token");
-        axios.put("http://localhost:9011/user/update", data,{
-            headers:{
-                Authorization:`Bearer ${token}`
+        axios.put(`${API.GATEWAY}/user/update/${id}`, data, {  // ← /${id} added
+            headers: {
+                Authorization: `Bearer ${token}`
             }
         })
             .then(() => {
@@ -75,18 +76,18 @@ export default function UpdateUser() {
                 </div>
                 <div className="mb-3">
                     <label className="form-label">Role</label>
-                    <select className="form-select" value={roleId}
-    onChange={(e) => setRoleId(e.target.value)}>
-    <option value="">Select Role</option>
-    <option value="1">ADMIN</option>
-    <option value="2">USER</option>
-    <option value="3">STORE_ASSOCIATE</option>
-    <option value="4">ECOMMERCE_MANAGER</option>
-    <option value="5">INVENTORY_PLANNER</option>
-    <option value="6">FULFILLMENT_MANAGER</option>
-    <option value="7">CUSTOMER_SERVICE_AGENT</option>
-    <option value="8">MARKETING_MANAGER</option>
-</select>
+                    <select className="form-select" value={role}
+                        onChange={(e) => setRole(e.target.value)}>
+                        <option value="">Select Role</option>
+                        <option value="ADMIN">Admin</option>
+                        <option value="USER">User</option>
+                        <option value="STORE_ASSOCIATE">Store Associate</option>
+                        <option value="ECOMMERCE_MANAGER">Ecommerce Manager</option>
+                        <option value="INVENTORY_PLANNER">Inventory Planner</option>
+                        <option value="FULFILLMENT_MANAGER">Fulfillment Manager</option>
+                        <option value="CUSTOMER_SERVICE_AGENT">Customer Service Agent</option>
+                        <option value="MARKETING_MANAGER">Marketing Manager</option>
+                    </select>
                 </div>
                 <button type="submit" className="btn btn-primary me-2">Update User</button>
                 <button type="button" className="btn btn-secondary"

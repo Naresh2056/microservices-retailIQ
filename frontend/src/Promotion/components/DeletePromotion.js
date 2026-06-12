@@ -1,13 +1,14 @@
 import axios from 'axios';
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function DeletePromotion() {
     const { id } = useParams();
     const navigate = useNavigate();
 
     useEffect(() => {
-        axios.delete(`http://localhost:9011/promotion/delete/${id}`)
+        axios.delete(`${API.GATEWAY}/promotion/delete/${id}`)
             .then((res) => {
                 alert(res.data);
                 navigate("/Promotion/findPromotion");

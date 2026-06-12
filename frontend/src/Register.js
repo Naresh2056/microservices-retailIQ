@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import API from './api/apiConfig';
 
 export default function Register() {
     const [name, setName] = useState("");
@@ -26,13 +27,13 @@ export default function Register() {
 
         setLoading(true);
 
-        axios.post("http://localhost:9011/appuserapi/add", {
+        axios.post(`${API.GATEWAY}/appuserapi/add`, {
             "name": name,
             "email": email,
             "password": password,
             "phone": phone,
             "username": username,
-            "role": { "name": role }
+            "role": role
         })
         .then(() => {
             setSuccess("Account created! Waiting for admin approval before you can login.");
@@ -58,7 +59,6 @@ export default function Register() {
             <div className="card border-0 shadow-lg"
                 style={{ width: '100%', maxWidth: '500px', borderRadius: '20px', overflow: 'hidden' }}>
 
-                {/* Header */}
                 <div className="text-center py-4 px-4"
                     style={{ background: 'linear-gradient(135deg, #1e3a5f, #0f3460)' }}>
                     <div className="mb-3">
@@ -74,10 +74,8 @@ export default function Register() {
                     </p>
                 </div>
 
-                {/* Body */}
                 <div className="card-body px-4 py-4" style={{ background: '#ffffff' }}>
 
-                    {/* Info box */}
                     <div className="d-flex align-items-start gap-2 mb-4 px-3 py-2 rounded-3"
                         style={{ background: '#eff6ff', border: '1px solid #bfdbfe', fontSize: 12 }}>
                         <i className="bi bi-info-circle-fill mt-1" style={{ color: '#3b82f6' }}></i>
@@ -86,7 +84,6 @@ export default function Register() {
                         </span>
                     </div>
 
-                    {/* Success Alert */}
                     {success && (
                         <div className="d-flex align-items-center mb-4 px-3 py-2"
                             style={{
@@ -100,7 +97,6 @@ export default function Register() {
                         </div>
                     )}
 
-                    {/* Error Alert */}
                     {error && (
                         <div className="d-flex align-items-center mb-4 px-3 py-2"
                             style={{
@@ -116,7 +112,6 @@ export default function Register() {
 
                     <form onSubmit={register}>
 
-                        {/* Name + Username */}
                         <div className="row g-3 mb-3">
                             <div className="col-6">
                                 <label className="form-label fw-semibold"
@@ -156,7 +151,6 @@ export default function Register() {
                             </div>
                         </div>
 
-                        {/* Email + Phone */}
                         <div className="row g-3 mb-3">
                             <div className="col-6">
                                 <label className="form-label fw-semibold"
@@ -196,7 +190,6 @@ export default function Register() {
                             </div>
                         </div>
 
-                        {/* Password */}
                         <div className="mb-3">
                             <label className="form-label fw-semibold"
                                 style={{ fontSize: '12px', letterSpacing: '0.8px',
@@ -225,7 +218,6 @@ export default function Register() {
                             </div>
                         </div>
 
-                        {/* Role */}
                         <div className="mb-4">
                             <label className="form-label fw-semibold"
                                 style={{ fontSize: '12px', letterSpacing: '0.8px',
@@ -252,10 +244,8 @@ export default function Register() {
                             </div>
                         </div>
 
-                        {/* Create Account Button */}
                         <div className="d-grid mb-3">
-                            <button type="submit"
-                                className="btn btn-lg fw-semibold text-white"
+                            <button type="submit" className="btn btn-lg fw-semibold text-white"
                                 disabled={loading}
                                 style={{
                                     background: 'linear-gradient(135deg, #1e3a5f, #0f3460)',
@@ -282,7 +272,6 @@ export default function Register() {
                     </form>
                 </div>
 
-                {/* Footer */}
                 <div className="text-center py-3"
                     style={{ background: '#f8fafc', borderTop: '1px solid #e2e8f0',
                         fontSize: '12px', color: '#94a3b8' }}>

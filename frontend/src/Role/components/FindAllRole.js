@@ -1,12 +1,13 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function FindAllRole() {
     const [roleArr, setRoleArr] = useState([]);
     const token = localStorage.getItem("token");
     useEffect(() => {
-        axios.get("http://localhost:9011/role/fetchAll",{
+        axios.get(`${API.GATEWAY}/role/fetchAll`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }

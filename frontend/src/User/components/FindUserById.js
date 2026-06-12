@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
+
 
 export default function FindUserById() {
     const [id, setId] = useState("");
@@ -11,7 +13,7 @@ export default function FindUserById() {
         setError(""); setUser(null);
         if (!id) { setError("Please enter a User ID"); return; }
         const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/user/find/${id}`,{
+        axios.get(`${API.GATEWAY}/user/find/${id}`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }

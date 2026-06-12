@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import API from './api/apiConfig';
 
 export default function Login() {
     const [username, setUsername] = useState("");
@@ -22,7 +23,7 @@ export default function Login() {
 
         setLoading(true);
 
-        axios.post("http://localhost:9011/loginapi/login", {
+        axios.post(`${API.GATEWAY}/loginapi/login`, {
             "username": username,
             "password": password
         })
@@ -34,11 +35,19 @@ export default function Login() {
             setTimeout(() => navigate("/dashboard"), 1500);
         })
         .catch((err) => {
-            const msg = err.response?.data?.error ||
-                        err.response?.data?.message || err.message;
-            if (msg?.includes("pending")) {
+            const data = err.response?.data;
+
+            const msg = (
+                typeof data === 'string' ? data :
+                data?.message ||
+                data?.error ||
+                err.message ||
+                ""
+            ).toLowerCase();
+
+            if (msg.includes("pending")) {
                 setError("Your account is pending admin approval.");
-            } else if (msg?.includes("rejected")) {
+            } else if (msg.includes("rejected")) {
                 setError("Your account has been rejected. Contact admin.");
             } else {
                 setError("Invalid username or password. Please try again.");
@@ -54,7 +63,6 @@ export default function Login() {
             <div className="card border-0 shadow-lg"
                 style={{ width: '100%', maxWidth: '440px', borderRadius: '20px', overflow: 'hidden' }}>
 
-                {/* Header */}
                 <div className="text-center py-5 px-4"
                     style={{ background: 'linear-gradient(135deg, #1e3a5f, #0f3460)' }}>
                     <div className="mb-3">
@@ -70,10 +78,8 @@ export default function Login() {
                     </p>
                 </div>
 
-                {/* Body */}
                 <div className="card-body px-4 py-4" style={{ background: '#ffffff' }}>
 
-                    {/* Success Alert */}
                     {success && (
                         <div className="d-flex align-items-center mb-4 px-3 py-2"
                             style={{
@@ -87,7 +93,6 @@ export default function Login() {
                         </div>
                     )}
 
-                    {/* Error Alert */}
                     {error && (
                         <div className="d-flex align-items-center mb-4 px-3 py-2"
                             style={{
@@ -103,7 +108,6 @@ export default function Login() {
 
                     <form onSubmit={login}>
 
-                        {/* Username */}
                         <div className="mb-3">
                             <label className="form-label fw-semibold"
                                 style={{ fontSize: '12px', letterSpacing: '0.8px',
@@ -115,9 +119,7 @@ export default function Login() {
                                     style={{ background: '#f8fafc', borderColor: '#e2e8f0' }}>
                                     <i className="bi bi-person" style={{ color: '#94a3b8' }}></i>
                                 </span>
-                                <input
-                                    type="text"
-                                    className="form-control border-start-0 ps-0"
+                                <input type="text" className="form-control border-start-0 ps-0"
                                     placeholder="Enter your username"
                                     value={username}
                                     style={{ borderColor: '#e2e8f0', boxShadow: 'none',
@@ -125,12 +127,10 @@ export default function Login() {
                                     onChange={(e) => {
                                         setUsername(e.target.value);
                                         setError(""); setSuccess("");
-                                    }}
-                                />
+                                    }} />
                             </div>
                         </div>
 
-                        {/* Password */}
                         <div className="mb-4">
                             <label className="form-label fw-semibold"
                                 style={{ fontSize: '12px', letterSpacing: '0.8px',
@@ -152,13 +152,10 @@ export default function Login() {
                                     onChange={(e) => {
                                         setPassword(e.target.value);
                                         setError(""); setSuccess("");
-                                    }}
-                                />
-                                <button
-                                    type="button"
+                                    }} />
+                                <button type="button"
                                     className="input-group-text border-start-0"
-                                    style={{ background: '#f8fafc', borderColor: '#e2e8f0',
-                                        cursor: 'pointer' }}
+                                    style={{ background: '#f8fafc', borderColor: '#e2e8f0', cursor: 'pointer' }}
                                     onClick={() => setShowPassword(!showPassword)}>
                                     <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
                                         style={{ color: '#94a3b8' }}></i>
@@ -166,17 +163,13 @@ export default function Login() {
                             </div>
                         </div>
 
-                        {/* Sign In Button */}
                         <div className="d-grid mb-3">
-                            <button
-                                type="submit"
-                                className="btn btn-lg fw-semibold text-white"
+                            <button type="submit" className="btn btn-lg fw-semibold text-white"
                                 disabled={loading}
                                 style={{
                                     background: 'linear-gradient(135deg, #1e3a5f, #0f3460)',
                                     border: 'none', borderRadius: '10px',
-                                    padding: '13px', letterSpacing: '0.5px',
-                                    transition: 'opacity 0.2s'
+                                    padding: '13px', letterSpacing: '0.5px'
                                 }}
                                 onMouseEnter={e => e.currentTarget.style.opacity = '0.88'}
                                 onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
@@ -187,11 +180,9 @@ export default function Login() {
                             </button>
                         </div>
 
-                        {/* Register link */}
                         <p className="text-center text-muted small mb-0">
                             Don't have an account?{" "}
-                            <Link to="/register"
-                                className="fw-medium text-decoration-none"
+                            <Link to="/register" className="fw-medium text-decoration-none"
                                 style={{ color: '#1e3a5f' }}>
                                 Register
                             </Link>
@@ -200,7 +191,6 @@ export default function Login() {
                     </form>
                 </div>
 
-                {/* Footer */}
                 <div className="text-center py-3"
                     style={{ background: '#f8fafc', borderTop: '1px solid #e2e8f0',
                         fontSize: '12px', color: '#94a3b8' }}>

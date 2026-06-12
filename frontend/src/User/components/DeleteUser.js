@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import API from '../../api/apiConfig';
+
 
 export default function DeleteUser() {
     const { id } = useParams();
@@ -8,7 +10,7 @@ export default function DeleteUser() {
    
     useEffect(() => {
         const token = localStorage.getItem("token");
-        axios.delete(`http://localhost:9011/user/delete/${id}`,{
+        axios.delete(`${API.GATEWAY}/user/delete/${id}`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }

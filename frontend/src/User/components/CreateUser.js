@@ -1,17 +1,16 @@
+
 import axios from "axios";
 import { useState } from "react";
+import API from '../../api/apiConfig';
 
 export default function CreateUser() {
 
     const [name, setName] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
     const [role, setRole] = useState("");
-
-    let nameHandler = (event) => { setName(event.target.value); }
-    let emailHandler = (event) => { setEmail(event.target.value); }
-    let phoneHandler = (event) => { setPhone(event.target.value); }
-    let roleHandler = (event) => { setRole(event.target.value); }
 
     let saveUser = (event) => {
         event.preventDefault();
@@ -23,24 +22,25 @@ export default function CreateUser() {
 
         let data = {
             "name": name,
+            "username": username,
+            "password": password,
             "email": email,
             "phone": phone,
-            "role": {
-                "name": role
-            }
+            "role": role        // plain string, matches entity
         }
 
         const token = localStorage.getItem("token");
 
-        // ✅ Fixed — data is now passed as second argument
-        axios.post("http://localhost:9011/user/add", data, {
+        axios.post(`${API.GATEWAY}/user/add`, data, {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         })
-            .then((res) => {
+            .then(() => {
                 alert("User created successfully!");
                 setName("");
+                setUsername("");
+                setPassword("");
                 setEmail("");
                 setPhone("");
                 setRole("");
@@ -64,7 +64,28 @@ export default function CreateUser() {
                     <input
                         placeholder="enter name"
                         value={name}
-                        onChange={nameHandler}
+                        onChange={(e) => setName(e.target.value)}
+                        className="form-control"
+                    />
+                </div>
+
+                <div className="mb-3">
+                    <label className="form-label">Username</label>
+                    <input
+                        placeholder="enter username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        className="form-control"
+                    />
+                </div>
+
+                <div className="mb-3">
+                    <label className="form-label">Password</label>
+                    <input
+                        type="password"
+                        placeholder="enter password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                         className="form-control"
                     />
                 </div>
@@ -74,7 +95,7 @@ export default function CreateUser() {
                     <input
                         placeholder="enter email"
                         value={email}
-                        onChange={emailHandler}
+                        onChange={(e) => setEmail(e.target.value)}
                         className="form-control"
                     />
                 </div>
@@ -84,7 +105,7 @@ export default function CreateUser() {
                     <input
                         placeholder="enter phone number"
                         value={phone}
-                        onChange={phoneHandler}
+                        onChange={(e) => setPhone(e.target.value)}
                         className="form-control"
                     />
                 </div>
@@ -94,7 +115,7 @@ export default function CreateUser() {
                     <select
                         className="form-select"
                         value={role}
-                        onChange={roleHandler}>
+                        onChange={(e) => setRole(e.target.value)}>
                         <option value="">Select Role</option>
                         <option value="ADMIN">Admin</option>
                         <option value="USER">User</option>

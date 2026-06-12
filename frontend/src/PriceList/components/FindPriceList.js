@@ -1,9 +1,11 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function FindPriceList() {
     const [priceListArr, setPriceListArr] = useState([]);
+    const [products, setProducts] = useState([]);
     const [pgno, setPgno] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     const [error, setError] = useState("");
@@ -12,13 +14,18 @@ export default function FindPriceList() {
     const sorting = "priceListId";
     const asc = true;
 
+    const token = localStorage.getItem("token");
+    const headers = { Authorization: `Bearer ${token}` };
+
+    // Load products for name lookup
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/pricelist/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
+        axios.get(`${API.GATEWAY}/product/fetchAll`, { headers })
+            .then((res) => setProducts(res.data))
+            .catch((err) => console.error("Error loading products:", err.message));
+    }, []);
+
+    useEffect(() => {
+        axios.get(`${API.GATEWAY}/pricelist/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, { headers })
             .then((res) => {
                 setPriceListArr(res.data.content);
                 setTotalPages(res.data.totalPages);
@@ -27,6 +34,12 @@ export default function FindPriceList() {
                 setError("Error: " + err.message);
             });
     }, [pgno]);
+
+    // Helper to get product name by id
+    const getProductName = (productId) => {
+        const found = products.find(p => p.productId === productId);
+        return found ? found.name : "N/A";
+    }
 
     return (
         <div className="container mt-4">
@@ -61,8 +74,8 @@ export default function FindPriceList() {
                                     <td>{pl.currency}</td>
                                     <td>{pl.price}</td>
                                     <td>{new Date(pl.effectiveFrom).toLocaleString()}</td>
-                                    <td>{new Date(pl.effectiveTo).toLocaleString()}</td>
-                                    <td>{pl.product ? pl.product.name : "N/A"}</td>
+                                    <td>{pl.effectiveTo ? new Date(pl.effectiveTo).toLocaleString() : "N/A"}</td>
+                                    <td>{getProductName(pl.productId)}</td>
                                     <td>
                                         <Link to={`/PriceList/editPriceList/${pl.priceListId}`}
                                             className="btn btn-warning btn-sm me-2">Edit</Link>

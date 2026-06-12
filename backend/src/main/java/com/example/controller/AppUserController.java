@@ -19,7 +19,6 @@ public class AppUserController {
 
     @PostMapping("/add")
     public User register(@RequestBody User user) {
-        // ✅ Encode password before saving
         if (user.getPassword() != null) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }

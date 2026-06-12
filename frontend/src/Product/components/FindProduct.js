@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import API from '../../api/apiConfig';
 
 export default function FindProduct() {
     const [productArr, setProductArr] = useState([]);
@@ -15,7 +16,7 @@ export default function FindProduct() {
     useEffect(() => {
         const token = localStorage.getItem("token"); // ✅ get token
 
-        axios.get(`http://localhost:9011/product/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
+        axios.get(`${API.GATEWAY}/product/fetchAllPaginated?pgno=${pgno}&size=${size}&sorting=${sorting}&asc=${asc}`, {
             headers: {
                 Authorization: `Bearer ${token}` // ✅ send token explicitly
             }
@@ -33,7 +34,7 @@ export default function FindProduct() {
                         (err.response.data?.error || JSON.stringify(err.response.data)));
                 }
             } else {
-                setError("Network error: " + err.message);
+                setError("Product Not Found " + err.message);
             }
         });
     }, [pgno]);

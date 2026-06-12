@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
+
 
 export default function CreatePromotionType() {
     const [name, setName] = useState("");
@@ -8,7 +10,7 @@ export default function CreatePromotionType() {
         event.preventDefault();
         if (!name) { alert("Please enter a promotion type name"); return; }
 
-        axios.post("http://localhost:9011/promotionType/add", { "name": name })
+        axios.post(`${API.GATEWAY}/promotionType/add`, { "name": name })
             .then(() => {
                 alert("Promotion Type created successfully!");
                 setName("");

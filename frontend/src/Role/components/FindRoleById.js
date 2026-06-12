@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState } from 'react';
+import API from '../../api/apiConfig';
 
 export default function FindRoleById() {
     const [id, setId] = useState("");
@@ -11,7 +12,7 @@ export default function FindRoleById() {
         setError(""); setRole(null);
         if (!id) { setError("Please enter a Role ID"); return; }
         const token = localStorage.getItem("token");
-        axios.get(`http://localhost:9011/role/find/${id}`,{
+        axios.get(`${API.GATEWAY}/role/find/${id}`,{
             headers:{
                 Authorization:`Bearer ${token}`
             }

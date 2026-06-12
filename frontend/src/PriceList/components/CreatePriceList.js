@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
+import API from '../../api/apiConfig';
 
 export default function CreatePriceList() {
     const [currency, setCurrency] = useState("");
@@ -9,9 +10,11 @@ export default function CreatePriceList() {
     const [productId, setProductId] = useState("");
     const [products, setProducts] = useState([]);
 
+    const token = localStorage.getItem("token");
+    const headers = { Authorization: `Bearer ${token}` };
+
     useEffect(() => {
-        const token = localStorage.getItem("token");
-        axios.get("http://localhost:9011/product/fetchAllPaginated?pgno=0&size=100&sorting=productId&asc=true")
+        axios.get(`${API.GATEWAY}/product/fetchAllPaginated?pgno=0&size=100&sorting=productId&asc=true`, { headers })
             .then((res) => setProducts(res.data.content))
             .catch((err) => alert("Error loading products: " + err.message));
     }, []);
@@ -27,14 +30,10 @@ export default function CreatePriceList() {
             "price": Number(price),
             "effectiveFrom": effectiveFrom + ":00",
             "effectiveTo": effectiveTo + ":00",
-            "product": { "productId": Number(productId) }
+            "productId": Number(productId)   // ← flat field not object
         }
-        const token = localStorage.getItem("token");
-        axios.post("http://localhost:9011/pricelist/add", data,{
-            headers:{
-                Authorization:`Bearer ${token}`
-            }
-        })
+
+        axios.post(`${API.GATEWAY}/pricelist/add`, data, { headers })
             .then(() => {
                 alert("PriceList created successfully!");
                 setCurrency(""); setPrice(""); setEffectiveFrom("");
@@ -51,7 +50,7 @@ export default function CreatePriceList() {
 
     return (
         <div className="container mt-4">
-            <h2>Create PriceList</h2>
+            <h2 className="mb-4">Create PriceList</h2>
             <form onSubmit={save}>
                 <div className="mb-3">
                     <label className="form-label">Currency</label>
